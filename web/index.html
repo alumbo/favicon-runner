@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Favicon Run</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="description" content="An endless runner you play inside your browser tab's favicon: a tiny dog jumps over flowers, bushes and roadworks in 16×16 pixels. Rust + WebAssembly.">
+<link rel="canonical" href="https://faviconrun.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Favicon Run">
+<meta property="og:title" content="Favicon Run">
+<meta property="og:description" content="An endless runner you play inside your browser tab's favicon: a tiny dog jumps over flowers, bushes and roadworks in 16×16 pixels. Rust + WebAssembly.">
+<meta property="og:url" content="https://faviconrun.com/">
+<meta property="og:image" content="https://faviconrun.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel-art dog jumping over a bush under a rainbow, next to the words Favicon Run.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Favicon Run">
+<meta name="twitter:description" content="An endless runner you play inside your browser tab's favicon: a tiny dog jumps over flowers, bushes and roadworks in 16×16 pixels. Rust + WebAssembly.">
+<meta name="twitter:image" content="https://faviconrun.com/og.png">
+<!-- Anonymous visit stats (PostHog EU): no cookies, nothing stored on the device,
+     no session recording, no autocapture. Only the events sent from main.js. -->
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="Gh Qh Zh Kh ed rd init Nd jd Ad Pd Hd Nc Ld Ud Td Zd Kd Yd Xd tv ev capture eu getExtension qd $r Fd Dd calculateEventProperties rv ov register register_once register_for_session unregister unregister_for_session uv Id av getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync Ed Od hv identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset dv shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty nv Gd createPersonProfile setInternalOrTestUser sv ud ld opt_in_capturing opt_out_capturing ad has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Wd debug jc Ls getPageViewId captureTraceFeedback captureTraceMetric xd".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) posthog.init('phc_mLtp8UiCzFNtJMk5UTz5UBPyLUoKz65E5RowaWHQvWAM', {
+  api_host: 'https://eu.i.posthog.com',
+  defaults: '2026-08-30',
+  cookieless_mode: 'always',        // no cookie, no localStorage: visitors counted with a daily server-side hash
+  person_profiles: 'identified_only', // and nobody is ever identified
+  autocapture: false,               // only the events main.js sends (never the first names typed)
+  disable_session_recording: true,
+  disable_surveys: true,
+  capture_exceptions: false,
+});
+</script>
+<script>
+try { const t = localStorage.getItem('favicon-runner:theme'); if (t === '"light"' || t === '"dark"') document.documentElement.dataset.theme = JSON.parse(t); } catch { /* storage blocked */ }
+</script>
+<style>
+  /* Light by default, dark when the system asks for it (easier on the eyes at night).
+     The ◐ switch in the footer overrides the system, remembered in this browser. */
+  :root {
+    color-scheme: light dark;
+    --bg: #fff; --fg: #000; --strip: #ececec; --tab-fg: #222;
+    --fresh-bg: #000; --fresh-fg: #fff;
+    --fresh-flap: #000; --fresh-flap-hi: #fff; --fresh-flap-lo: #e6e6e6; --fresh-flap-line: #999;
+    --veil: rgba(255, 255, 255, .55);
+  }
+  /* Dark when the system asks for it, unless the page's switch chose light;
+     or dark because the switch chose it. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121212; --fg: #e6e6e6; --strip: #262626; --tab-fg: #e6e6e6;
+      --fresh-bg: #333; --fresh-fg: #fff;
+      --fresh-flap: #fff; --fresh-flap-hi: #555; --fresh-flap-lo: #444; --fresh-flap-line: rgba(0, 0, 0, .5);
+      --veil: rgba(0, 0, 0, .55);
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #121212; --fg: #e6e6e6; --strip: #262626; --tab-fg: #e6e6e6;
+      --fresh-bg: #333; --fresh-fg: #fff;
+      --fresh-flap: #fff; --fresh-flap-hi: #555; --fresh-flap-lo: #444; --fresh-flap-line: rgba(0, 0, 0, .5);
+      --veil: rgba(0, 0, 0, .55);
+  }
+  /* "only light": Chrome on Android must not darken it anyway (its auto-dark setting). */
+  :root[data-theme="light"] { color-scheme: only light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  /* No pinch or double-tap zoom: zooming on the little icon would be cheating. */
+  html { touch-action: pan-x pan-y; }
+  body {
+    font: 14px/1.6 "Courier New", Courier, ui-monospace, monospace;
+    padding: 24px 16px 48px;
+  }
+  main { max-width: 480px; margin: 0 auto; position: relative; }
+  .hint { margin: 0 0 24px; }
+  /* Phones: the icon in the page opens a full-screen game view (#arena),
+     where the whole screen is the controller. */
+  #pad { display: block; width: 100%; margin-top: 10px; padding: 10px; font-weight: bold; }
+  #pad[hidden] { display: none; }
+  #arena-screen { width: 16px; height: 16px; image-rendering: pixelated; display: block; }
+  #arena {
+    position: fixed; inset: 0; z-index: 10; background: var(--bg);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  #arena[hidden] { display: none; }
+  /* Game over: only the tab strip stays, over the page and its leaderboard. */
+  #arena.over { bottom: auto; }
+  /* Before the first tap: a faint tapping hand in the middle of the screen. */
+  #arena-hint {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    opacity: .22; pointer-events: none;
+  }
+  #arena-hint svg { width: 72px; height: 74px; }
+  #arena.ready:not(.over) #arena-hint { display: flex; }
+  .arena-over main { padding-top: calc(64px + env(safe-area-inset-top)); }
+  .arena-over label[for="name"], .arena-over #player-form, .arena-over footer { display: none; }
+  .arena-over #pad { margin-top: 0; }
+  /* The tab strip of a browser, at the top: the game is the tab's favicon,
+     with the page title (next obstacle and score) and the close cross beside it. */
+  .tabs {
+    padding: max(8px, env(safe-area-inset-top)) 8px 0; background: var(--strip);
+    font: 15px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tab-fg);
+  }
+  .tab {
+    display: flex; align-items: center; gap: 10px; width: min(260px, 80%);
+    padding: 4px 4px 4px 14px; background: var(--bg); border-radius: 10px 10px 0 0;
+  }
+  #arena-title { flex: 1; min-width: 0; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #arena-close {
+    flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+    background: none; color: var(--tab-fg); font: 26px/1 Arial, Helvetica, sans-serif;
+  }
+  #arena-close:focus-visible { background: var(--strip); color: var(--fg); }
+  @media (hover: hover) { #arena-close:hover { background: var(--strip); color: var(--fg); } }
+  /* A mouse or a wide window: a computer, which shows the real favicon. */
+  @media (hover: hover), (pointer: fine), (min-width: 821px) { #pad, #arena { display: none !important; } }
+  .touch .hint, .touch #controls, .touch #status { display: none; }
+  section { margin-bottom: 28px; }
+  h2 { font-size: 14px; font-weight: bold; margin: 0 0 8px; }
+  label { display: block; margin-bottom: 6px; }
+  form { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; font: inherit; color: var(--fg); background: var(--bg);
+    border: 1px solid var(--fg); border-radius: 0; padding: 3px 6px;
+  }
+  input:focus { outline: 1px dotted var(--fg); outline-offset: 2px; }
+  button {
+    font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--fg); border-radius: 0;
+    padding: 2px 10px; cursor: pointer;
+  }
+  button:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+  @media (hover: hover) { button:hover { background: var(--fg); color: var(--bg); outline: none; } }
+  #status { margin-top: 10px; min-height: 1.6em; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; }
+  .head button { font-size: 12px; padding: 0 6px; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  ul li { padding: 1px 0; }
+  ol li {
+    display: grid; grid-template-columns: 3ch minmax(0, 1fr) 7ch 20px;
+    column-gap: 1ch; align-items: baseline; padding: 1px 2px;
+  }
+  ol .rank { text-align: right; }
+  ol .who { display: flex; min-width: 0; }
+  ol .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; max-width: 100%; }
+  ol .dots { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; padding-left: 1ch; }
+  ol .dots::before { content: "...................................................................................................."; }
+  ol .score { text-align: right; }
+  /* Run counter, split-flap style like an old station board */
+  ol .flap { display: inline-flex; gap: 1px; margin-left: 1ch; flex: none; align-self: center; }
+  ol .flap i {
+    position: relative; display: inline-block; width: 13px; text-align: center;
+    font: bold 13px/1 "Courier New", Courier, monospace; font-style: normal;
+    color: #fff; background: linear-gradient(#333 50%, #1c1c1c 50%);
+    padding: 3px 0 2px; border-radius: 2px;
+  }
+  ol .flap i::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, .7);
+  }
+  ol li.fresh .flap i { color: var(--fresh-flap); background: linear-gradient(var(--fresh-flap-hi) 50%, var(--fresh-flap-lo) 50%); }
+  ol li.fresh .flap i::after { background: var(--fresh-flap-line); }
+  ol li.me .name { font-weight: bold; }
+  ol li.last { border-top: 1px dotted var(--fg); margin-top: 4px; }
+  ol li.fresh { background: var(--fresh-bg); color: var(--fresh-fg); }
+  ol .acts { display: flex; gap: 2px; justify-content: flex-end; align-self: center; }
+  button.icon { padding: 2px; border: 0; background: none; color: inherit; display: inline-flex; }
+  button.icon svg { width: 14px; height: 14px; fill: currentColor; }
+  button.icon:focus-visible { background: currentColor; }
+  @media (hover: hover) { button.icon:hover { background: currentColor; } }
+  button.icon:focus-visible svg { fill: var(--bg); }
+  @media (hover: hover) { button.icon:hover svg { fill: var(--bg); } }
+  ol li.fresh button.icon:focus-visible svg { fill: var(--fresh-bg); }
+  @media (hover: hover) { ol li.fresh button.icon:hover svg { fill: var(--fresh-bg); } }
+  #replay { display: flex; gap: 14px; align-items: center; margin-top: 14px; padding: 10px; border: 1px solid var(--fg); }
+  #replay[hidden] { display: none; }
+  #replay-toggle { position: relative; padding: 0; border: 0; background: none; flex: none; display: block; cursor: pointer; }
+  #replay-toggle:focus-visible { background: none; outline: 1px dotted var(--fg); outline-offset: 2px; }
+  @media (hover: hover) { #replay-toggle:hover { background: none; outline: 1px dotted var(--fg); outline-offset: 2px; } }
+  #replay-screen { width: 64px; height: 64px; image-rendering: pixelated; border: 1px solid var(--fg); display: block; }
+  #replay-toggle span {
+    display: none; position: absolute; inset: 0; place-items: center;
+    background: var(--veil); color: var(--fg); font: bold 16px/1 "Courier New", Courier, monospace;
+  }
+  #replay-toggle.paused span { display: grid; }
+  .replay-info { flex: 1; min-width: 0; }
+  .replay-score { font-size: 22px; font-weight: bold; line-height: 1.3; }
+  .replay-btns { display: flex; gap: 6px; margin-top: 2px; }
+  .replay-btns button { font-size: 12px; padding: 0 6px; }
+  #replay-speed[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  button:disabled { opacity: .35; cursor: default; pointer-events: none; }
+  .replay-btns.story { margin-top: 8px; align-items: baseline; flex-wrap: wrap; font-size: 12px; }
+  #story-status { font-size: 12px; min-height: 1.6em; margin-top: 4px; }
+  #replay { flex-wrap: wrap; }
+  #story-preview { flex-basis: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--fg); }
+  #story-preview[hidden] { display: none; }
+  #story-preview > img, #story-preview > video { width: 216px; height: 384px; border: 1px solid var(--fg); background: var(--bg); display: block; }
+  .moments { display: flex; gap: 8px; justify-content: center; }
+  .moments button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; font-size: 11px; line-height: 1.2; }
+  .moments img { width: 40px; height: 40px; image-rendering: pixelated; display: block; border: 1px solid var(--fg); }
+  .moments button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .moments button:focus-visible img { border-color: var(--bg); }
+  @media (hover: hover) { .moments button:hover img { border-color: var(--bg); } }
+  .empty { margin: 4px 0 0; }
+  /* Phones: finger-sized targets (44 px, as Apple and Google advise). Hover
+     styles only apply where there is a real hover, so a tapped button doesn't
+     stay black; a short press shows instead. */
+  .touch button:not(.icon):active { background: var(--fg); color: var(--bg); }
+  .touch ol li { grid-template-columns: 3ch minmax(0, 1fr) 6ch 44px; align-items: center; min-height: 44px; }
+  .touch ol .acts { gap: 0; }
+  .touch button.icon { width: 44px; height: 44px; justify-content: center; align-items: center; }
+  .touch button.icon svg { width: 20px; height: 20px; }
+  .touch .head button, .touch .replay-btns button { min-height: 40px; padding: 0 14px; font-size: 14px; }
+  .touch .head { align-items: center; margin-bottom: 8px; }
+  .touch .replay-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .touch .replay-btns.story span { grid-column: 1 / -1; }
+  .touch .replay-btns button { padding: 0 4px; }
+  .touch #replay { flex-direction: column; align-items: stretch; }
+  .touch #replay-toggle { align-self: center; }
+  .touch #replay-screen { width: 128px; height: 128px; }
+  .touch .replay-info { text-align: center; }
+  .touch .moments button { padding: 6px; }
+  .touch .moments img { width: 48px; height: 48px; }
+  kbd { font: inherit; }
+  kbd::before { content: "["; }
+  kbd::after { content: "]"; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  footer { display: flex; align-items: center; gap: 10px; }
+  footer span { flex: 1; }
+  footer .note { font-size: 12px; min-width: 0; } /* wraps rather than being cut */
+  footer a { color: var(--fg); display: inline-flex; }
+  @media (hover: hover) { footer a:hover { opacity: .6; } }
+  footer svg { width: 18px; height: 18px; fill: currentColor; }
+  /* Light / dark switch, top right of the page. */
+  #theme {
+    position: absolute; top: 0; right: 0; padding: 0; border: 0; background: none; color: var(--fg);
+    display: inline-flex; justify-content: center; align-items: center;
+  }
+  #theme svg { width: 18px; height: 18px; fill: currentColor; }
+  .arena-over #theme { display: none; }
+  #theme:focus-visible { outline: 1px dotted var(--fg); outline-offset: 3px; background: none; color: var(--fg); }
+  @media (hover: hover) { #theme:hover { background: none; color: var(--fg); opacity: .6; } }
+  .touch footer { gap: 0; }
+  .touch footer .note { margin-right: 6px; }
+  .touch footer a { width: 36px; height: 44px; justify-content: center; align-items: center; }
+  .touch #theme { width: 44px; height: 44px; top: -12px; right: -12px; }
+  .touch #theme:active { background: none; color: var(--fg); }
+</style>
+</head>
+<body>
+<main>
+  <button type="button" id="theme" aria-label="Switch to dark mode" title="Dark mode">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm0 1.5v13a6.5 6.5 0 0 1 0-13z"/></svg>
+  </button>
+  <!-- Phones barely show favicons: there, Play opens a full-screen game view
+       where the whole screen is the controller. -->
+  <div id="arena" hidden>
+    <div id="arena-hint" aria-hidden="true">
+      <svg viewBox="0 0 64 66" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M26 2v4M16 6l3 3M36 6l-3 3M12 14h4M36 14h4"/>
+        <path d="M22 44V16a4 4 0 0 1 8 0v12a4 4 0 0 1 8 0v3a4 4 0 0 1 8 0v3a3.5 3.5 0 0 1 7 0v14c0 8-6 14-14 14h-9c-5 0-8-2-10.5-5.5L8.5 44c-1.6-2.4-1-5.4 1.4-6.8c2.4-1.3 5.2-.6 6.7 1.6z"/>
+        <path d="M30 28v7M38 31v6M46 34v5"/>
+      </svg>
+    </div>
+    <div class="tabs">
+      <div class="tab">
+        <img id="arena-screen" width="16" height="16" alt="The game"><span id="arena-title"></span>
+        <button type="button" id="arena-close" aria-label="Back to the scores">×</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint">↑ Play inside favicon</p>
+
+  <section>
+    <label for="name">Who's playing?</label>
+    <form id="player-form">
+      <input id="name" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="your first name">
+    </form>
+    <button type="button" id="pad" hidden>Play</button>
+    <div id="status" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Leaderboard</h2><button type="button" id="reset">reset</button></div>
+    <ol id="board"></ol>
+    <p class="empty" id="empty">No scores yet. Be the first.</p>
+    <div id="replay" hidden>
+      <button type="button" id="replay-toggle" title="Pause" aria-label="Pause the replay"><img id="replay-screen" width="64" height="64" alt=""><span aria-hidden="true">❚❚</span></button>
+      <div class="replay-info">
+        <div id="replay-title"></div>
+        <div class="replay-score" id="replay-score">0</div>
+        <div class="replay-btns">
+          <button type="button" id="replay-speed" aria-pressed="false" title="Double speed">×2</button>
+          <button type="button" id="replay-again" hidden>again</button>
+          <button type="button" id="replay-close">close</button>
+        </div>
+        <div class="replay-btns story">
+          <span>story:</span>
+          <button type="button" id="story-image">image</button>
+          <button type="button" id="story-video">video</button>
+          <button type="button" id="story-video2">video ×2</button>
+        </div>
+        <div id="story-status" aria-live="polite"></div>
+      </div>
+      <div id="story-preview" hidden></div>
+    </div>
+  </section>
+
+  <section id="controls">
+    <h2>Controls</h2>
+    <ul>
+      <li><kbd>Space</kbd> or <kbd>↑</kbd> jump (hold to go higher)</li>
+      <li><kbd>↓</kbd> fall faster</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span class="note">Scores stay in this browser. Anonymous stats, no cookies.</span>
+    <a href="https://github.com/alumbo/faviconrun" aria-label="Source on GitHub" title="GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/in/chavigny/" aria-label="Matthieu Chavigny on LinkedIn" title="LinkedIn">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15zM4.75 13.4V6.17h-2.4v7.23h2.4zM3.55 5.18c.84 0 1.36-.56 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .69.52 1.25 1.33 1.25h.01zm2.53 8.22h2.4V9.36c0-.21.02-.43.08-.58.17-.43.57-.88 1.23-.88.87 0 1.21.66 1.21 1.63v3.87h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.28 0-1.85.7-2.17 1.2v.02h-.01l.01-.02V6.17h-2.4c.03.68 0 7.23 0 7.23z"/></svg>
+    </a>
+  </footer>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
